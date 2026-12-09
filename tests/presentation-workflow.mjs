@@ -105,7 +105,7 @@ export async function runPresentationChecks(page, getEntries, getResources) {
     .getByLabel("Summary")
     .fill(publishedIntroduction);
   await page
-    .getByLabel("Context card description 1", { exact: true })
+    .getByLabel("Why this project matters", { exact: true })
     .fill("Edited laboratory context for a synthetic fixture.");
   await page
     .getByRole("group", { name: "Featured project updates", exact: true })

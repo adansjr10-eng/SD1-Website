@@ -40,9 +40,9 @@
 }
 
 .hero h1 {
-  max-width: 18ch;
+  max-width: 100%;
   color: var(--portfolio-ink);
-  font-size: clamp(33px, 3.35vw, 55px);
+  font-size: clamp(33px, 3.1vw, 52px);
   font-weight: 750;
   letter-spacing: -0.052em;
   line-height: 1.02;
@@ -347,6 +347,10 @@
 .section {
   margin-top: clamp(33px, 4vw, 58px);
   scroll-margin-top: 96px;
+}
+
+.jumpNav + .section {
+  margin-top: 30px;
 }
 
 .sectionHeading {

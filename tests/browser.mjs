@@ -49,7 +49,8 @@ import assert from "node:assert/strict";
   await jumpNav.getByRole("link", { name: "Current design", exact: true }).click();
   assert.equal(new URL(page.url()).hash, "#proposed-tester");
   await page.locator("#proposed-tester").getByRole("button", { name: "Enlarge front view" }).click();
-  await page.getByRole("dialog", { name: "Front view" }).getByRole("img").waitFor();
+  await page.getByRole("dialog", { name: "Front view" })
+    .getByRole("img", { name: /Front view of the SolidWorks assembly/ }).waitFor();
   await page.keyboard.press("Escape");
   await page.getByRole("dialog", { name: "Front view" }).waitFor({ state: "detached" });
   await page
