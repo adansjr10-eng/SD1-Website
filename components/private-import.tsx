@@ -8,9 +8,15 @@ import {
 } from "@/lib/presentation-import";
 import { isProgressBrief, buildProgressBundle } from "@/lib/progress-import";
 import { validateBundle, type ImportBundle } from "@/lib/project-content";
+import {
+  validateReviewBundle,
+  type ReviewImportBundle,
+  type ReviewPlan,
+} from "@/lib/review-import";
 import { supabase } from "@/lib/supabase";
 import { ReviewBadge } from "./project-library";
 import { ActivityBadge } from "./progress-record";
+import ReviewedImportPlan from "./reviewed-import-plan";
 export default function PrivateImport({
   onDone,
 }: {
@@ -18,12 +24,21 @@ export default function PrivateImport({
 }) {
   const [text, setText] = useState(""),
     [bundle, setBundle] = useState<ImportBundle | null>(null),
+    [reviewBundle, setReviewBundle] = useState<ReviewImportBundle | null>(null),
+    [plan, setPlan] = useState<ReviewPlan | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [result, setResult] = useState("");
-  function preview() {
+  function resetPreview() {
+    setBundle(null);
+    setReviewBundle(null);
+    setPlan(null);
     setError("");
     setResult("");
+  }
+  async function preview() {
+    resetPreview();
+    setBusy(true);
     try {
       const value = text.trim().startsWith("{")
         ? JSON.parse(text)
@@ -32,25 +47,76 @@ export default function PrivateImport({
           : isProgressBrief(text)
             ? buildProgressBundle(text)
             : buildBriefBundle(text);
+      if (value?.format === "pbt-private-drafts-v2") {
+        validateReviewBundle(value);
+        const nextPlan = await review(value, "preview");
+        setReviewBundle(value);
+        setPlan(nextPlan);
+        return;
+      }
       validateBundle(value);
       setBundle(value);
     } catch (e) {
-      setBundle(null);
       setError((e as Error).message);
+    } finally {
+      setBusy(false);
     }
   }
   async function readFile(file?: File) {
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      setError(
-        "Use a text/JSON review bundle smaller than 2 MB. Upload source PDFs separately as private attachments.",
-      );
-      return;
+    resetPreview();
+    setText("");
+    setBusy(true);
+    try {
+      if (file.size > 2 * 1024 * 1024) {
+        throw new Error("Use a text or JSON review bundle smaller than 2 MB.");
+      }
+      setText(await file.text());
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
     }
-    setText(await file.text());
-    setBundle(null);
-    setResult("");
+  }
+  async function review(
+    source: ReviewImportBundle,
+    operation: "preview" | "stage" | "apply" | "publish",
+    signature?: string,
+  ): Promise<ReviewPlan> {
+    if (!supabase) throw new Error("Connect Supabase to preview existing projects.");
+    const { data, error } = await supabase.rpc("review_project_drafts", {
+      items: source.entries,
+      revision: source.revision,
+      operation,
+      expected_signature: signature,
+    });
+    if (error) {
+      throw new Error(error.code === "PGRST202"
+        ? "Apply supabase/migrations/202612_sdi_review_import.sql in the Supabase SQL editor, then preview again."
+        : error.message);
+    }
+    return data as ReviewPlan;
+  }
+  async function approve(operation: "stage" | "apply" | "publish") {
+    if (!reviewBundle || !plan) return;
+    setBusy(true);
     setError("");
+    setResult("");
+    try {
+      const next = await review(reviewBundle, operation, plan.signature);
+      setPlan(next);
+      const applied = `${next.applied} ${next.applied === 1 ? "update" : "updates"}`;
+      setResult(operation === "stage"
+        ? `Created ${next.created} team-only drafts and staged ${next.staged} existing-record updates for review. Published content is unchanged.`
+        : operation === "apply"
+          ? `Applied ${applied} to draft records. Review and publish those records separately.`
+          : `Published ${applied} with the existing records’ public or team visibility.`);
+      await onDone();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
   async function importDrafts() {
     if (!supabase || !bundle) return;
@@ -88,10 +154,9 @@ export default function PrivateImport({
       </div>
       <p className="muted">
         Paste the owner brief, a Home/Overview or Project Progress brief, or a
-        reviewed PBT JSON bundle. Text is processed in your browser; it is not
-        stored until you import. Source PDFs/presentations are uploaded
-        separately as team-only documents. Public repository code contains no
-        private brief or source files.
+        reviewed PBT JSON bundle. The project update preview checks for existing
+        records before you approve the private import. Upload source documents
+        separately as team-only attachments.
       </p>
       <details>
         <summary>Open import preparation</summary>
@@ -100,6 +165,7 @@ export default function PrivateImport({
           <input
             type="file"
             accept=".txt,.md,.json"
+            disabled={busy}
             onChange={(e) => readFile(e.target.files?.[0])}
           />
         </label>
@@ -108,16 +174,26 @@ export default function PrivateImport({
           <textarea
             rows={8}
             value={text}
+            disabled={busy}
             onChange={(e) => {
               setText(e.target.value);
-              setBundle(null);
+              resetPreview();
             }}
             placeholder="Paste your project brief here. No data is imported by pasting."
           />
         </label>
-        <button className="button" onClick={preview} disabled={!text.trim()}>
+        <button className="button" onClick={preview} disabled={busy || !text.trim()}>
           Preview draft plan
         </button>
+        {reviewBundle && plan && (
+          <ReviewedImportPlan
+            key={plan.signature}
+            bundle={reviewBundle}
+            plan={plan}
+            busy={busy}
+            onApprove={approve}
+          />
+        )}
         {bundle && (
           <>
             <div className="import-summary">

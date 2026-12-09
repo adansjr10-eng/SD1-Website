@@ -133,12 +133,12 @@ export const demoEntries: Entry[] = [
     demo: false,
     id: "project-overview",
     kind: "project",
-    title: "Passenger rail bearing tester",
-    category: "Project overview",
+    title: "October project brief — Passenger rail bearing tester",
+    category: "Historical project brief",
     summary:
-      "Design a single passenger rail bearing tester incorporating representative primary suspension, controlled bearing rotation, and vertical loading.",
-    tags: ["Preliminary", "Senior design"],
-    body: "## Problem statement\nDevelop a test rig concept for studying a passenger rail bearing with representative primary suspension and controlled loading.\n\n## Preliminary considerations\n- Rotation corresponding to passenger rail operation up to **120 mph**\n- Hydraulic vertical loading\n- Temperature, vibration, and displacement measurement\n- Data acquisition using LabVIEW\n\nThese are preliminary considerations, not finalized specifications. The exact suspension arrangement remains under investigation.\n\n## Design requirements\nTo be defined and reviewed by the team.\n\n## Functional decomposition\nRotate the bearing; apply and react load; represent suspension behavior; measure response; acquire data; provide safe operation.\n\n## Morphological chart\nCandidate drive, loading, suspension, and sensing approaches are awaiting team research.\n\n## Conceptual designs\nUpload concept sketches and document selection criteria.\n\n## Preliminary engineering calculations\nNo verified calculations have been recorded. Speed conversion requires an established wheel diameter.\n\n## CAD and component selection\nAwaiting candidate components and engineering drawings.\n\n## Future testing plans\nDefine commissioning, safety review, calibration, and validation procedures before operating a prototype.",
+      "The original project brief preserves the October 2026 concept. See Home and Engineering Design for the current working requirements.",
+    tags: ["Historical", "Senior design"],
+    body: "## Historical context\nThis brief documents the October 2026 starting point. The December 2026 design specifications supersede its initial speed consideration and open questions.\n\n## Problem statement\nDevelop a test rig concept for studying a passenger rail bearing with representative primary suspension and controlled loading.\n\n## Preliminary considerations\n- Rotation corresponding to passenger rail operation up to **120 mph**\n- Hydraulic vertical loading\n- Temperature, vibration, and displacement measurement\n- Data acquisition using LabVIEW\n\nThese are preliminary considerations, not finalized specifications. The exact suspension arrangement remains under investigation.\n\n## Design requirements\nTo be defined and reviewed by the team.\n\n## Functional decomposition\nRotate the bearing; apply and react load; represent suspension behavior; measure response; acquire data; provide safe operation.\n\n## Morphological chart\nCandidate drive, loading, suspension, and sensing approaches are awaiting team research.\n\n## Conceptual designs\nUpload concept sketches and document selection criteria.\n\n## Preliminary engineering calculations\nNo verified calculations have been recorded. Speed conversion requires an established wheel diameter.\n\n## CAD and component selection\nAwaiting candidate components and engineering drawings.\n\n## Future testing plans\nDefine commissioning, safety review, calibration, and validation procedures before operating a prototype.",
   },
   {
     ...base,

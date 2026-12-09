@@ -323,9 +323,16 @@ export async function assertPublicTeamVideo(page) {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(host);
   await page
-    .getByRole("link", { name: "Project introduction video", exact: true })
+    .getByRole("navigation", { name: "On this page", exact: true })
+    .getByRole("link", { name: "Video", exact: true })
     .click();
-  await page.waitForURL(host + "/project#project-introduction-video");
+  await page.waitForURL(host + "/#project-introduction-video");
+  const homeVideo = page.locator("#project-introduction-video iframe");
+  await homeVideo.waitFor();
+  assert.equal(
+    await homeVideo.getAttribute("src"),
+    `https://www.youtube-nocookie.com/embed/${videoId}?controls=1&rel=0`,
+  );
   await page.goto(host + "/admin");
   assert.equal(
     await page

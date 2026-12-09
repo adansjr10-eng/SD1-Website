@@ -104,6 +104,7 @@ export function entrySection(e: Entry) {
   );
 }
 export function entryHref(e: Entry) {
+  if (e.kind === "research" && e.section === "testers") return `/testers/${e.id}`;
   return `/${e.kind === "tester" ? "testers" : e.kind === "bearing" ? "bearings" : e.kind === "suspension" ? "suspension" : e.kind === "update" || e.section === "progress" ? "progress" : e.section === "engineering" ? "engineering" : e.section === "team" ? "team" : e.section === "calculations" ? "calculations" : e.kind === "project" ? "project" : "research"}/${e.id}`;
 }
 export function wheelRpm(mph: number, diameterInches: number) {

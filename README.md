@@ -2,6 +2,8 @@
 
 Passenger rail bearing tester and primary suspension engineering knowledge base, built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, and Supabase.
 
+For the December 2026 portfolio, private content import, and figure approval workflow, see [Senior Design I rollout](docs/SENIOR_DESIGN_I_UPDATE.md).
+
 For the new engineering sections, additive migration, private draft import, and editorial review workflow, see [docs/PROJECT_CONTENT.md](docs/PROJECT_CONTENT.md).
 
 For the GitHub → Vercel deployment process, see [DEPLOYMENT.md](DEPLOYMENT.md). For local testing and the administrator acceptance workflow, see [PREVIEW.md](PREVIEW.md).
@@ -17,7 +19,7 @@ npm run dev
 
 The development server listens on port 3000. For production, run `npm run build`, then `npm start`. The repository is already isolated in cloud tasks; use the existing checkout rather than creating a worktree.
 
-Without Supabase variables, the site runs in **read-only demonstration mode**. Search, numeric filters, unit conversion, comparison, CSV export, technical notes, project documentation, and mobile navigation work. Sample tester records and concept drawings are explicitly illustrative, with unknown manufacturer ratings left blank. No browser-only edits are claimed as persisted. The project brief's 120 mph target, hydraulic loading, sensor selection, and LabVIEW are preliminary considerations; no wheel diameter, engineering calculations, manufacturer ratings, standards, or citations have been invented.
+Without Supabase variables, the site runs in **read-only demonstration mode**. The portfolio shows the December 2026 preliminary design, four current engineering targets, SolidWorks views, calculations, progress, and Senior Design II plans. Search, numeric filters, unit conversion, comparison, CSV export, and mobile navigation also work. Sample comparison entries are illustrative and leave undocumented ratings blank. Saved media, accounts, and content editing require a Supabase connection.
 
 ## Connect Supabase
 

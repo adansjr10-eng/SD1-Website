@@ -29,7 +29,10 @@ Compare candidate coil spring, elastomeric, and guided axlebox arrangements usin
 
 ## Testing considerations
 Record vertical load, displacement, alignment, and boundary conditions for each candidate. The project suspension arrangement has not been selected.','{}'::jsonb,ARRAY['Bogie','Load paths']::text[],'[]'::jsonb,'published','public',true);
-insert into public.entries(kind,title,organization,category,summary,body,specs,tags,sources,status,visibility,demo) values ('project','Passenger rail bearing tester','Demonstration entry','Project overview','Design a single passenger rail bearing tester incorporating representative primary suspension, controlled bearing rotation, and vertical loading.','## Problem statement
+insert into public.entries(kind,title,organization,category,summary,body,specs,tags,sources,status,visibility,demo) values ('project','October project brief — Passenger rail bearing tester','Demonstration entry','Historical project brief','The original project brief preserves the October 2026 concept. See Home and Engineering Design for the current working requirements.','## Historical context
+This brief documents the October 2026 starting point. The December 2026 design specifications supersede its initial speed consideration and open questions.
+
+## Problem statement
 Develop a test rig concept for studying a passenger rail bearing with representative primary suspension and controlled loading.
 
 ## Preliminary considerations
@@ -59,7 +62,7 @@ No verified calculations have been recorded. Speed conversion requires an establ
 Awaiting candidate components and engineering drawings.
 
 ## Future testing plans
-Define commissioning, safety review, calibration, and validation procedures before operating a prototype.','{}'::jsonb,ARRAY['Preliminary','Senior design']::text[],'[]'::jsonb,'published','public',false);
+Define commissioning, safety review, calibration, and validation procedures before operating a prototype.','{}'::jsonb,ARRAY['Historical','Senior design']::text[],'[]'::jsonb,'published','public',false);
 insert into public.entries(kind,title,organization,category,summary,body,specs,tags,sources,status,visibility,demo) values ('research','Building our research framework','Demonstration entry','Research notes','A practical checklist for collecting traceable information about existing bearing test equipment.','## Capture the source
 Save the original manual, publication, or manufacturer page alongside each entry.
 

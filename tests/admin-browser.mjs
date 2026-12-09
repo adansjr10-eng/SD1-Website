@@ -27,6 +27,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const storedFiles = new Map();
   const importLedger = new Set();
+  let reviewState = "update";
   let memberRole = "editor";
   let entries = [],
     resources = [];
@@ -105,6 +106,43 @@ try {
         inserted++;
       }
       data = { inserted, skipped };
+    } else if (url.pathname.includes("/rpc/review_project_drafts")) {
+      const { items, operation, expected_signature } = req.postDataJSON();
+      const item = items[0];
+      const existing = entries.find((e) => e.import_key === item.import_key);
+      let staged = 0;
+      let applied = 0;
+      if (operation !== "preview") assert.equal(expected_signature, reviewState);
+      if (operation === "stage") {
+        reviewState = "pending";
+        staged = 1;
+      } else if (operation === "publish") {
+        existing.body = item.body;
+        reviewState = "applied";
+        applied = 1;
+      }
+      data = {
+        signature: reviewState,
+        items: [{
+          key: item.import_key,
+          title: item.title,
+          target_title: existing.title,
+          entry_id: existing.id,
+          visibility: existing.visibility,
+          status: existing.status,
+          action: reviewState,
+          ...(reviewState !== "applied" && {
+            before: { body: existing.body },
+            patch: { body: item.body },
+          }),
+        }],
+        created: 0,
+        staged,
+        applied,
+      };
+    } else if (url.pathname.includes("/rest/v1/content_import_items")) {
+      data = entries.filter((entry) => importLedger.has(entry.import_key))
+        .map((entry) => ({ import_key: entry.import_key, entry_id: entry.id }));
     } else if (url.pathname.includes("/rest/v1/entries")) {
       if (method === "GET") {
         const id = url.searchParams.get("id")?.slice(3);
@@ -443,11 +481,86 @@ try {
   assert.equal(entries.length, 1);
   assert.equal(entries[0].visibility, "team");
   assert.equal(entries[0].status, "draft");
+  const importedId = entries[0].id;
+  entries[0].status = "published";
+  entries[0].visibility = "public";
+  const reviewBundle = {
+    ...bundle,
+    format: "pbt-private-drafts-v2",
+    revision: "mock-review-2026-12",
+    entries: [{ ...bundle.entries[0], body: "Updated design record", update_fields: ["body"] }],
+  };
+  await page.reload();
+  await page.getByText("Open import preparation", { exact: true }).click();
+  await page.getByLabel("Owner brief or reviewed bundle", { exact: true }).fill(JSON.stringify(reviewBundle));
+  await page.getByRole("button", { name: "Preview draft plan", exact: true }).click();
+  await page.getByText("Stage update to existing record", { exact: true }).waitFor();
+  await page.getByText("Review field changes", { exact: true }).click();
+  await page.getByText("Updated design record", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Approve private import", exact: true }).click();
+  await page.getByText("Staged privately", { exact: true }).waitFor();
+  assert.equal(entries[0].body, bundle.entries[0].body);
+  const publishUpdate = page.getByRole("button", { name: "Publish 1 staged update", exact: true });
+  assert.equal(await publishUpdate.isEnabled(), false);
+  await page.getByRole("checkbox", { name: "I approve publication of these changes to the existing audience." }).check();
+  await publishUpdate.click();
+  await page.getByText("Published 1 update with the existing records’ public or team visibility.", { exact: true }).waitFor();
+  assert.equal(entries[0].body, "Updated design record");
+  assert.equal(entries[0].id, importedId);
+  assert.equal(entries.length, 1);
+  entries[0].status = "draft";
+  entries[0].visibility = "team";
+  const manifestFigure = {
+    file: "preliminary-cad.png",
+    caption: "Current configuration, test fixture",
+    category: "Current CAD assembly",
+    citation: "Synthetic deck, slide 20",
+    entry_key: bundle.entries[0].import_key,
+    status: "published",
+    visibility: "public",
+    rights: "team-owned",
+  };
+  async function chooseManifestFigure() {
+    await page.getByRole("button", { name: "Upload files", exact: true }).click();
+    await page.getByLabel("Presentation image manifest (optional)", { exact: false })
+      .setInputFiles({
+        name: "image-manifest.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify({ images: [manifestFigure] })),
+      });
+    await page.getByLabel("Choose files", { exact: true }).setInputFiles({
+      name: manifestFigure.file,
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jL1sAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    });
+    await page.getByRole("dialog").getByText(manifestFigure.caption, { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Upload to storage", exact: true }).click();
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+  }
+  await chooseManifestFigure();
+  assert.equal(resources.length, 1);
+  assert.equal(resources[0].entry_id, entries[0].id);
+  assert.equal(resources[0].citation, manifestFigure.citation);
+  assert.equal(resources[0].visibility, "team");
+  assert.equal(resources[0].status, "draft");
+  assert.equal(resources[0].rights, "review-required");
+  await chooseManifestFigure();
+  assert.equal(resources.length, 1);
+  await page.goto("http://localhost:3001/resources");
+  await page.getByRole("button", { name: `Delete ${manifestFigure.file}` }).click();
+  await page.getByRole("button", { name: `Delete ${manifestFigure.file}` })
+    .waitFor({ state: "detached" });
+  assert.equal(resources.length, 0);
   await page.goto("http://localhost:3001/engineering");
   await page
     .getByRole("heading", { name: "Browser imported draft", exact: true })
     .waitFor();
-  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Edit Browser imported draft", exact: true })
+    .click();
   await page
     .getByLabel("Value / uncertainty", { exact: true })
     .fill("Editor-reviewed pending range");
@@ -520,13 +633,17 @@ try {
       .every((e) => e.status === "draft" && e.visibility === "team"),
   );
   await page.goto("http://localhost:3001/progress");
+  await page.getByText(/^Earlier status summaries/).click();
   await page
     .getByRole("heading", {
       name: "Synthetic Development Progress",
       exact: true,
     })
     .waitFor();
-  assert.equal(await page.locator(".progress-milestones > li").count(), 2);
+  const fixtureMilestones = page.locator(".progress-milestones > li").filter({
+    has: page.getByRole("heading", { name: /^Synthetic / }),
+  });
+  assert.equal(await fixtureMilestones.count(), 2);
   await page
     .getByRole("rowheader", {
       name: "Synthetic support arrangement",
@@ -537,11 +654,11 @@ try {
   await page
     .getByLabel("Filter milestones", { exact: true })
     .selectOption("completed");
-  assert.equal(await page.locator(".progress-milestones > li").count(), 1);
+  assert.equal(await fixtureMilestones.count(), 1);
   await page
     .getByLabel("Filter milestones", { exact: true })
     .selectOption("in-progress");
-  assert.equal(await page.locator(".progress-milestones > li").count(), 1);
+  assert.equal(await fixtureMilestones.count(), 1);
   await page.getByLabel("Filter milestones", { exact: true }).selectOption("");
   await page
     .getByRole("button", {
@@ -555,6 +672,7 @@ try {
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await page.getByText("Entry saved successfully.", { exact: true }).waitFor();
   await page.reload();
+  await page.getByText(/^Earlier status summaries/).click();
   await page
     .getByText("Editor-reviewed synthetic focus.", { exact: true })
     .waitFor();
@@ -566,9 +684,9 @@ try {
     .check();
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await page.getByText("Entry saved successfully.", { exact: true }).waitFor();
-  assert.equal(await page.locator(".progress-milestones > li").count(), 1);
+  assert.equal(await fixtureMilestones.count(), 1);
   await page.getByLabel(/Show archived updates/).check();
-  assert.equal(await page.locator(".progress-milestones > li").count(), 2);
+  assert.equal(await fixtureMilestones.count(), 2);
   assert.equal(entries.filter((e) => e.section === "progress").length, 7);
   await page
     .getByRole("button", { name: "Edit Synthetic initial review", exact: true })

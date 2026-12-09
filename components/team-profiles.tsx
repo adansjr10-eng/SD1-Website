@@ -19,6 +19,9 @@ export type ProfileActions = {
   onOpen: (resource: Resource) => void;
   editable?: boolean;
 };
+function profileIdentity(name: string, advisor: boolean) {
+  return `${advisor}:${name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+}
 export default function TeamProfiles({
   entries,
   resources,
@@ -29,46 +32,61 @@ export default function TeamProfiles({
   editable = false,
   standalone = false,
   compact = false,
+  fallbackProfiles = [],
 }: {
   entries: Entry[];
   resources: Resource[];
   standalone?: boolean;
   compact?: boolean;
+  fallbackProfiles?: Entry[];
 } & ProfileActions) {
   const profiles = profileEntries(entries, editable);
-  const legacy = profiles.length
-    ? undefined
-    : entries.find(
-        (e) =>
-          e.section === "team" &&
-          e.details?.people?.length &&
-          (editable || e.status === "published"),
-      );
-  const people = profiles.length
-    ? profiles.map((e) => ({
-        name: e.title,
-        role: e.details!.profile!.role || "",
-        bio: e.details!.profile!.biography || "",
-        linkedin: e.details!.profile!.linkedin || "",
-        advisor: e.details!.profile!.group === "advisor",
-        entry: e,
-        photo: approvedImage(
-          e.details?.profile?.photo_id,
-          resources,
-          entries,
-          editable,
-          e.id,
-        ),
-      }))
-    : (legacy?.details?.people || []).map((p) => ({
-        name: p.name,
-        role: p.role,
-        bio: "",
-        linkedin: "",
-        advisor: /advisor|instructor/i.test(p.role),
-        entry: legacy!,
-        photo: undefined,
-      }));
+  const legacy = entries.find(
+    (e) =>
+      e.section === "team" &&
+      e.details?.people?.length &&
+      (editable || e.status === "published"),
+  );
+  const personFromEntry = (entry: Entry) => {
+    const profile = entry.details?.profile;
+    return {
+      name: entry.title,
+      role: profile?.role || "",
+      bio: profile?.biography || "",
+      linkedin: profile?.linkedin || "",
+      advisor: profile?.group === "advisor",
+      entry,
+      photo: approvedImage(profile?.photo_id, resources, entries, editable, entry.id),
+    };
+  };
+  const people = profiles.map(personFromEntry);
+  const seen = new Set(people.map((person) => profileIdentity(person.name, person.advisor)));
+  for (const p of legacy?.details?.people || []) {
+    const advisor = /advisor|instructor/i.test(p.role);
+    const identity = profileIdentity(p.name, advisor);
+    if (seen.has(identity)) continue;
+    seen.add(identity);
+    people.push({
+      name: p.name,
+      role: p.role,
+      bio: "",
+      linkedin: "",
+      advisor,
+      entry: legacy!,
+      photo: undefined,
+    });
+  }
+  for (const entry of fallbackProfiles) {
+    const person = personFromEntry(entry);
+    const identity = profileIdentity(person.name, person.advisor);
+    if (seen.has(identity)) continue;
+    seen.add(identity);
+    people.push(person);
+  }
+  people.sort((a, b) =>
+    (a.entry.details?.profile?.order ?? 1000) -
+    (b.entry.details?.profile?.order ?? 1000),
+  );
   const members = people.filter((p) => !p.advisor),
     advisors = people.filter((p) => p.advisor);
   const Title = standalone ? "h1" : "h2";
@@ -138,7 +156,7 @@ export default function TeamProfiles({
                     LinkedIn
                   </a>
                 )}
-                {onEdit && (
+                {onEdit && !p.entry.demo && (
                   <div className="profile-editor-actions">
                     <button
                       className="text-button"
@@ -189,22 +207,53 @@ export default function TeamProfiles({
         </div>
       )}
       {!compact && advisors.length > 0 && (
-        <div className="portfolio-advisors">
+        <div className="portfolio-advisors" id="faculty-advisors">
           <h3>Faculty and Course Advisors</h3>
           <div>
             {advisors.map((p, i) => (
               <article key={p.entry.id + String(i)}>
+                {p.photo && (
+                  <PresentationImage
+                    key={p.photo.id}
+                    resource={p.photo}
+                    alt={p.name}
+                    onOpen={onOpen}
+                    portrait
+                  />
+                )}
                 <h4>{p.name}</h4>
                 <p>{p.role}</p>
                 {p.bio && <p>{p.bio}</p>}
-                {onEdit && (
-                  <button
-                    className="text-button"
-                    onClick={() => onEdit(p.entry)}
-                    aria-label={`Edit profile ${p.name}`}
+                {linkedinUrl(p.linkedin) && (
+                  <a
+                    href={linkedinUrl(p.linkedin)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="profile-link"
                   >
-                    Edit profile
-                  </button>
+                    <Linkedin size={13} />
+                    LinkedIn
+                  </a>
+                )}
+                {onEdit && !p.entry.demo && (
+                  <div className="profile-editor-actions">
+                    <button
+                      className="text-button"
+                      onClick={() => onEdit(p.entry)}
+                      aria-label={`Edit profile ${p.name}`}
+                    >
+                      Edit profile
+                    </button>
+                    {onUpload && p.entry.details?.profile && (
+                      <button
+                        className="text-button"
+                        onClick={() => onUpload(p.entry.id)}
+                        aria-label={`Upload photo for ${p.name}`}
+                      >
+                        Upload photo
+                      </button>
+                    )}
+                  </div>
                 )}
               </article>
             ))}

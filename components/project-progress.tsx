@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { Entry, Resource } from "@/lib/data";
 import { entryHref } from "@/lib/project-content";
+import { sd1Content } from "@/lib/senior-design";
 import {
   isProgress,
   isArchived,
@@ -25,6 +26,7 @@ import {
 } from "@/lib/progress";
 import { Provenance } from "./project-library";
 import { ActivityBadge, ProgressRecordFields } from "./progress-record";
+import styles from "./project-progress.module.css";
 export default function ProjectProgress({
   entries,
   resources,
@@ -42,7 +44,13 @@ export default function ProjectProgress({
 }) {
   const [filter, setFilter] = useState("");
   const [archive, setArchive] = useState(false);
-  const all = entries.filter(isProgress);
+  const { progressSummary, timeline, recent, roadmap } = sd1Content(entries);
+  const current = [progressSummary, ...timeline, recent, ...roadmap];
+  const currentIds = new Set(current.map((entry) => entry.id));
+  const all = [
+    ...current,
+    ...entries.filter((entry) => isProgress(entry) && !currentIds.has(entry.id)),
+  ];
   const visible = all.filter((e) => archive || !isArchived(e));
   const byType = (type: ProgressType) =>
     visible.filter((e) => progressType(e) === type);
@@ -60,14 +68,22 @@ export default function ProjectProgress({
   const filtered = milestones.filter(
     (e) => !filter || progressStatus(e) === filter,
   );
+  const roadmapIds = new Set(roadmap.map((entry) => entry.id));
+  const additionalSteps = byType("next-steps").filter(
+    (entry) => !roadmapIds.has(entry.id),
+  );
+  const supplemental = (["bogie", "engineering", "challenges"] as const).filter(
+    (type) => onNew || byType(type).length > 0,
+  );
   function controls(entry: Entry) {
+    const stored = entries.some(({ id }) => id === entry.id);
     return (
       <div className="progress-controls">
         <Link className="text-link" href={entryHref(entry)}>
           Open full record
           <ArrowRight size={13} />
         </Link>
-        {onEdit && (
+        {onEdit && stored && (
           <button
             className="text-button"
             onClick={() => onEdit(entry)}
@@ -76,7 +92,7 @@ export default function ProjectProgress({
             Edit update
           </button>
         )}
-        {onUpload && (
+        {onUpload && stored && (
           <button className="text-button" onClick={() => onUpload(entry.id)}>
             Attach progress files
           </button>
@@ -141,10 +157,11 @@ export default function ProjectProgress({
         {[
           ["current", "Current status"],
           ["timeline", "Timeline"],
-          ["bogie", "Passenger bogie"],
-          ["engineering", "Engineering tracker"],
-          ["challenges", "Design challenges"],
-          ["next-steps", "Next steps"],
+          ["roadmap", "Senior Design II roadmap"],
+          ...supplemental.map((type) => [type, progressTypes[type]]),
+          ...(additionalSteps.length
+            ? [["next-steps", "Additional plans"]]
+            : []),
         ].map(([id, title]) => (
           <a href={`#progress-${id}`} key={id}>
             {title}
@@ -202,6 +219,7 @@ export default function ProjectProgress({
               <article key={e.id}>
                 <h3>{e.title}</h3>
                 <p>{e.summary}</p>
+                <ProgressRecordFields entry={e} />
                 {controls(e)}
                 {evidence(e)}
               </article>
@@ -292,53 +310,95 @@ export default function ProjectProgress({
           </div>
         )}
       </section>
-      {(["bogie", "engineering", "challenges", "next-steps"] as const).map(
-        (type) => (
-          <section
-            key={type}
-            id={`progress-${type}`}
-            className={`panel progress-block progress-block-${type}`}
-          >
-            <div className="panel-heading">
-              <div>
-                <span className="eyebrow">
-                  {type === "next-steps"
-                    ? "UPCOMING WORK"
-                    : "DESIGN DEVELOPMENT"}
-                </span>
-                <h2>{progressTypes[type]}</h2>
+      <section id="progress-roadmap" aria-labelledby="progress-roadmap-title">
+        <div className="section-title">
+          <h2 id="progress-roadmap-title">
+            What&apos;s Next — Senior Design II, Spring 2027
+          </h2>
+          {newButton("next-steps")}
+        </div>
+        <p>
+          The roadmap follows the planned sequence from component inspection
+          through fabrication, commissioning, and experimental validation.
+        </p>
+        <div className={styles.roadmap}>
+          {roadmap.map((entry) => (
+            <article className="panel" key={entry.id}>
+              <h3>{entry.title}</h3>
+              <p>{entry.summary}</p>
+              <details>
+                <summary>Planned work</summary>
+                {entry.details?.progress?.tasks?.length ? (
+                  <ul>
+                    {entry.details.progress.tasks.map((task, index) => (
+                      <li key={index}>{task}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ReactMarkdown>{entry.body}</ReactMarkdown>
+                )}
+                {evidence(entry)}
+              </details>
+              {controls(entry)}
+            </article>
+          ))}
+        </div>
+      </section>
+      {[...supplemental, "next-steps" as const].map(
+        (type) => {
+          const records = type === "next-steps" ? additionalSteps : byType(type);
+          if (type === "next-steps" && !records.length) return null;
+          return (
+            <section
+              key={type}
+              id={`progress-${type}`}
+              className={`panel progress-block progress-block-${type}`}
+            >
+              <div className="panel-heading">
+                <div>
+                  <span className="eyebrow">
+                    {type === "next-steps"
+                      ? "UPCOMING WORK"
+                      : "DESIGN DEVELOPMENT"}
+                  </span>
+                  <h2>
+                    {type === "next-steps"
+                      ? "Additional plans"
+                      : progressTypes[type]}
+                  </h2>
+                </div>
+                {newButton(type)}
               </div>
-              {newButton(type)}
-            </div>
-            {byType(type).length ? (
-              byType(type).map((entry) => (
-                <article key={entry.id} className="progress-record">
-                  <div className="progress-as-of">
-                    <ActivityBadge status={progressStatus(entry)} />
-                    <span>
-                      Source as of{" "}
-                      {entry.details?.progress?.as_of || "date not recorded"}
-                    </span>
-                  </div>
-                  {entry.title !== progressTypes[type] && (
-                    <h3>{entry.title}</h3>
-                  )}
-                  <p>{entry.summary}</p>
-                  {recordBody(entry)}
-                  {controls(entry)}
-                  <details>
-                    <summary>Sources & supporting material</summary>
-                    {evidence(entry)}
-                  </details>
-                </article>
-              ))
-            ) : (
-              <p className="muted">
-                No reviewed update is available in this section.
-              </p>
-            )}
-          </section>
-        ),
+              {records.length ? (
+                records.map((entry) => (
+                  <article key={entry.id} className="progress-record">
+                    <div className="progress-as-of">
+                      <ActivityBadge status={progressStatus(entry)} />
+                      <span>
+                        Source as of{" "}
+                        {entry.details?.progress?.as_of || "date not recorded"}
+                      </span>
+                    </div>
+                    {entry.title !== progressTypes[type] && (
+                      <h3>{entry.title}</h3>
+                    )}
+                    <p>{entry.summary}</p>
+                    {recordBody(entry)}
+                    {controls(entry)}
+                    <details>
+                      <summary>Sources & supporting material</summary>
+                      {evidence(entry)}
+                    </details>
+                  </article>
+                ))
+              ) : (
+                <p className="muted">
+                  No reviewed update is available in this section.
+                </p>
+              )}
+            </section>
+          );
+        },
       )}
     </div>
   );

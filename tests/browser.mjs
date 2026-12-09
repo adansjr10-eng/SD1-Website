@@ -25,6 +25,34 @@ import assert from "node:assert/strict";
   await page
     .getByRole("link", { name: "Meet the Team", exact: true })
     .waitFor();
+  const jumpNav = page.getByRole("navigation", { name: "On this page" });
+  const anchors = await jumpNav.getByRole("link").evaluateAll((links) =>
+    links.map((link) => link.hash.slice(1)),
+  );
+  assert.deepEqual(anchors, [
+    "project-introduction", "design-specifications", "why-project-matters",
+    "project-objectives", "proposed-tester", "engineering-subsystems",
+    "design-evolution", "engineering-analysis", "overview-progress",
+    "recent-developments", "sd2-roadmap", "project-introduction-video",
+    "meet-sixth-gear", "faculty-advisors", "project-gallery",
+  ]);
+  assert.ok(await page.evaluate((ids) => {
+    const sections = ids.map((id) => document.getElementById(id));
+    return sections.every((section, index) =>
+      section && (index === 0 || Boolean(
+        sections[index - 1].compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING,
+      )),
+    );
+  }, anchors));
+  for (const value of ["160 km/h", "25 kips", "18.74 kips", "928 RPM"])
+    await page.locator("#design-specifications").getByText(value, { exact: true }).waitFor();
+  await jumpNav.getByRole("link", { name: "Current design", exact: true }).click();
+  assert.equal(new URL(page.url()).hash, "#proposed-tester");
+  await page.locator("#proposed-tester").getByRole("button", { name: "Enlarge front view" }).click();
+  await page.getByRole("dialog", { name: "Front view" })
+    .getByRole("img", { name: /Front view of the SolidWorks assembly/ }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Front view" }).waitFor({ state: "detached" });
   await page
     .getByRole("navigation", { name: "Main navigation" })
     .getByRole("link", { name: /^Existing Railway Testers/ })
@@ -159,7 +187,7 @@ import assert from "node:assert/strict";
   );
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: dashboard, search, advanced filters, comparison, CSV download, detail page, nine project sections and calculation inputs, backend empty state, mobile navigation, and no browser errors.",
+    "PASS: complete anchored portfolio, current CAD enlargement, working specifications, tester search and filters, comparison and CSV, technical routes, calculator, and mobile navigation.",
   );
   await browser.close();
 })().catch((e) => {
