@@ -55,7 +55,7 @@ export default function PresentationEditor({
           value={value || ""}
           onChange={(e) => change(e.target.value || undefined)}
         >
-          <option value="">No image / use neutral placeholder</option>
+          <option value="">No custom image</option>
           {value && !choices.some((r) => r.id === value) && (
             <option value={value}>
               Current selection unavailable or not approved
@@ -154,115 +154,111 @@ export default function PresentationEditor({
           {p && (
             <>
               <p className="muted">
-                Title and summary above supply this page's heading and
+                Title and summary above supply the shared portfolio heading and
                 introduction. Objectives and functions below remain editable.
                 Upload files first, confirm reuse rights, then select them here.
               </p>
               {imageSelect("Main project image", p.hero_image_id, (id) =>
                 setPage({ hero_image_id: id }),
               )}
-              {p.kind === "overview" && (
-                <>
+              <label>
+                Why this project matters
+                <textarea
+                  aria-label="Why this project matters"
+                  rows={4}
+                  value={p.why_intro || ""}
+                  onChange={(e) => setPage({ why_intro: e.target.value })}
+                />
+              </label>
+              <h3>Research context cards</h3>
+              {(p.why_cards || []).map((card, i) => (
+                <div key={i} className="editor-repeat">
                   <label>
-                    Why this project matters
-                    <textarea
-                      aria-label="Why this project matters"
-                      rows={4}
-                      value={p.why_intro || ""}
-                      onChange={(e) => setPage({ why_intro: e.target.value })}
-                    />
-                  </label>
-                  <h3>Research context cards</h3>
-                  {(p.why_cards || []).map((card, i) => (
-                    <div key={i} className="editor-repeat">
-                      <label>
-                        Context card title
-                        <input
-                          aria-label={`Context card title ${i + 1}`}
-                          value={card.title}
-                          onChange={(e) =>
-                            setPage({
-                              why_cards: p.why_cards!.map((c, j) =>
-                                j === i ? { ...c, title: e.target.value } : c,
-                              ),
-                            })
-                          }
-                        />
-                      </label>
-                      <label>
-                        Context card description
-                        <textarea
-                          aria-label={`Context card description ${i + 1}`}
-                          value={card.text}
-                          onChange={(e) =>
-                            setPage({
-                              why_cards: p.why_cards!.map((c, j) =>
-                                j === i ? { ...c, text: e.target.value } : c,
-                              ),
-                            })
-                          }
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        className="text-button"
-                        onClick={() =>
-                          setPage({
-                            why_cards: p.why_cards!.filter((_, j) => j !== i),
-                          })
-                        }
-                      >
-                        Remove context card
-                      </button>
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    className="button"
-                    onClick={() =>
-                      setPage({
-                        why_cards: [
-                          ...(p.why_cards || []),
-                          { title: "", text: "" },
-                        ],
-                      })
-                    }
-                  >
-                    Add context card
-                  </button>
-                  {imageSelect(
-                    "Passenger bogie reference image",
-                    p.bogie_image_id,
-                    (id) => setPage({ bogie_image_id: id }),
-                  )}
-                  <label>
-                    Bogie reference caption
+                    Context card title
                     <input
-                      value={p.bogie_caption || ""}
+                      aria-label={`Context card title ${i + 1}`}
+                      value={card.title}
                       onChange={(e) =>
-                        setPage({ bogie_caption: e.target.value })
+                        setPage({
+                          why_cards: p.why_cards!.map((c, j) =>
+                            j === i ? { ...c, title: e.target.value } : c,
+                          ),
+                        })
                       }
                     />
                   </label>
                   <label>
-                    Bogie reference note
+                    Context card description
                     <textarea
-                      aria-label="Bogie reference note"
-                      value={p.bogie_note || ""}
-                      onChange={(e) => setPage({ bogie_note: e.target.value })}
+                      aria-label={`Context card description ${i + 1}`}
+                      value={card.text}
+                      onChange={(e) =>
+                        setPage({
+                          why_cards: p.why_cards!.map((c, j) =>
+                            j === i ? { ...c, text: e.target.value } : c,
+                          ),
+                        })
+                      }
                     />
                   </label>
-                  {selection(
-                    "Featured gallery images",
-                    p.gallery_image_ids || [],
-                    images.map((r) => ({
-                      id: r.id,
-                      label: r.caption || r.name,
-                    })),
-                    6,
-                    (ids) => setPage({ gallery_image_ids: ids }),
-                  )}
-                </>
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() =>
+                      setPage({
+                        why_cards: p.why_cards!.filter((_, j) => j !== i),
+                      })
+                    }
+                  >
+                    Remove context card
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                className="button"
+                onClick={() =>
+                  setPage({
+                    why_cards: [
+                      ...(p.why_cards || []),
+                      { title: "", text: "" },
+                    ],
+                  })
+                }
+              >
+                Add context card
+              </button>
+              {imageSelect(
+                "Passenger bogie reference image",
+                p.bogie_image_id,
+                (id) => setPage({ bogie_image_id: id }),
+              )}
+              <label>
+                Bogie reference caption
+                <input
+                  value={p.bogie_caption || ""}
+                  onChange={(e) =>
+                    setPage({ bogie_caption: e.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Bogie reference note
+                <textarea
+                  aria-label="Bogie reference note"
+                  value={p.bogie_note || ""}
+                  onChange={(e) => setPage({ bogie_note: e.target.value })}
+                />
+              </label>
+              {selection(
+                "Featured gallery images",
+                p.gallery_image_ids || [],
+                images.map((r) => ({
+                  id: r.id,
+                  label: r.caption || r.name,
+                })),
+                6,
+                (ids) => setPage({ gallery_image_ids: ids }),
               )}
               {selection(
                 "Featured project updates",

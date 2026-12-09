@@ -1,0 +1,1067 @@
+.portfolio {
+  --portfolio-ink: #17334d;
+  --portfolio-text: #4b6176;
+  --portfolio-muted: #587088;
+  --portfolio-line: #dce5ee;
+  --portfolio-tint: #edf3f8;
+  --portfolio-blue: #285e89;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  padding-bottom: 32px;
+  overflow-wrap: break-word;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  align-items: stretch;
+  border: 1px solid #d6e2ec;
+  border-radius: 18px;
+  background: #fff;
+  scroll-margin-top: 90px;
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(21px, 2.65vw, 40px);
+}
+
+.eyebrow {
+  margin-bottom: 14px;
+  color: #2c648e;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  max-width: 18ch;
+  color: var(--portfolio-ink);
+  font-size: clamp(33px, 3.35vw, 55px);
+  font-weight: 750;
+  letter-spacing: -0.052em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.teamLine {
+  margin: 18px 0 7px;
+  color: var(--portfolio-ink);
+  font-size: clamp(14px, 1.24vw, 18px);
+  font-weight: 700;
+}
+
+.institution {
+  color: var(--portfolio-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.heroDescription {
+  max-width: 56ch;
+  margin-top: 18px;
+  color: var(--portfolio-text);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.primaryLink,
+.textLink {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #22567c;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: start;
+}
+
+.primaryLink {
+  min-height: 41px;
+  padding: 9px 13px;
+  border-radius: 7px;
+  background: #183b5a;
+  color: #fff;
+}
+
+.primaryLink:hover {
+  background: #245677;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.stage {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 18px;
+  color: #405d73;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.stage span {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #2b766f;
+}
+
+.heroCopy :global(.text-button) {
+  margin-top: 12px;
+}
+
+.figure {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #dae5ef;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.figure figcaption {
+  display: grid;
+  gap: 3px;
+  padding: 11px 13px;
+  border-top: 1px solid #dce5ed;
+  color: #203e55;
+  line-height: 1.4;
+}
+
+.figure figcaption strong {
+  font-size: 13px;
+}
+
+.figure figcaption small {
+  color: #4f6980;
+  font-size: 11px;
+}
+
+.heroCad {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-self: stretch;
+  margin: 14px 14px 14px 0;
+  background: #f3f6fa;
+}
+
+.heroCad figcaption {
+  padding: 13px 16px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.heroCad figcaption strong {
+  font-size: 14px;
+}
+
+.cadButton {
+  position: relative;
+  display: grid;
+  width: 100%;
+  place-items: center;
+  min-width: 0;
+  padding: 12px;
+  background-color: #eff4f8;
+  background-image: linear-gradient(#dce6ef65 1px, transparent 1px), linear-gradient(90deg, #dce6ef65 1px, transparent 1px);
+  background-size: 23px 23px;
+  cursor: zoom-in;
+}
+
+.cadButton img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 185px;
+  object-fit: contain;
+}
+
+.heroCad .cadButton,
+.heroCad :global(.presentation-image) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.heroCad .cadButton img {
+  width: auto;
+  max-width: 100%;
+  height: clamp(290px, 28vw, 420px);
+}
+
+.imageZoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  width: 33px;
+  height: 33px;
+  place-items: center;
+  border: 1px solid #d3e1eb;
+  border-radius: 7px;
+  background: #fff;
+  color: #23516f;
+  box-shadow: 0 2px 6px #112e4020;
+}
+
+.cadButton:hover .imageZoom,
+.cadButton:focus-visible .imageZoom {
+  color: #fff;
+  background: #214968;
+}
+
+.figure :global(.presentation-image) {
+  display: grid;
+  width: 100%;
+  min-height: 180px;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+}
+
+.figure :global(.presentation-image img) {
+  max-height: 248px;
+  object-fit: contain;
+}
+
+.heroCad :global(.presentation-image img) {
+  max-height: 460px;
+}
+
+.cadDialog {
+  width: min(92vw, 840px);
+  max-width: none;
+  max-height: 90vh;
+  padding: 0;
+  margin: auto;
+  overflow: auto;
+  border: 1px solid #c8d7e4;
+  border-radius: 14px;
+  background: #fff;
+  color: #17334d;
+  box-shadow: 0 20px 80px #0d233667;
+}
+
+.cadDialog::backdrop {
+  background: #0d2336bb;
+}
+
+.cadDialog header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 17px;
+  border-bottom: 1px solid #dce5ed;
+}
+
+.cadDialog img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(90vh - 120px);
+  margin: 12px auto;
+  object-fit: contain;
+}
+
+.cadDialog p {
+  padding: 11px 17px;
+  color: #49627a;
+  font-size: 13px;
+  border-top: 1px solid #dce5ed;
+}
+
+.jumpNav {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 15px;
+  padding: 5px 10px 5px 14px;
+  border: 1px solid var(--portfolio-line);
+  border-radius: 10px;
+  background: #fff;
+  color: #35536c;
+  box-shadow: 0 4px 14px #233e4d0e;
+}
+
+.jumpNav > span {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding-right: 11px;
+  border-right: 1px solid #e0e8ef;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.jumpLinks {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  column-gap: 2px;
+}
+
+.jumpLinks a {
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.jumpLinks a:hover,
+.jumpLinks a:focus-visible {
+  color: #164567;
+  background: #e7f0f7;
+}
+
+.section {
+  margin-top: clamp(33px, 4vw, 58px);
+  scroll-margin-top: 96px;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+
+.sectionHeading h2,
+.team :global(.portfolio-section-heading h2),
+.video :global(.portfolio-section-heading h2) {
+  color: var(--portfolio-ink);
+  font-size: clamp(23px, 2.5vw, 37px);
+  font-weight: 740;
+  letter-spacing: -0.034em;
+  line-height: 1.12;
+}
+
+.sectionHeading p {
+  max-width: 80ch;
+  margin-top: 7px;
+  color: var(--portfolio-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.sectionActions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 15px;
+}
+
+.specGrid,
+.cadGrid,
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.specCard {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--portfolio-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--portfolio-blue);
+}
+
+.specCard strong {
+  color: var(--portfolio-ink);
+  font-size: clamp(23px, 2.8vw, 39px);
+  font-weight: 750;
+  letter-spacing: -0.038em;
+  line-height: 1.2;
+}
+
+.specCard h3 {
+  color: var(--portfolio-text);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.sectionNote {
+  margin: 11px 0;
+  color: var(--portfolio-text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.details,
+.analysis,
+.subsystem {
+  border: 1px solid var(--portfolio-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.details > summary,
+.inlineDetails > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 15px;
+  cursor: pointer;
+  list-style: none;
+  color: #234d6d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.portfolio summary::-webkit-details-marker {
+  display: none;
+}
+
+.details:not([open]) > summary:hover,
+.analysis:not([open]) > summary:hover,
+.subsystem:not([open]) > summary:hover,
+.roadmapItem:not([open]) > summary:hover {
+  background: #eef5fa;
+  border-radius: inherit;
+}
+
+.portfolio details[open] > summary > svg:last-of-type {
+  transform: rotate(180deg);
+}
+
+.detailBody,
+.recordDetails {
+  padding: 13px 16px 16px;
+  border-top: 1px solid #dce5ed;
+  color: var(--portfolio-text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.detailBody .recordDetails {
+  padding: 13px 0 0;
+  border: 0;
+}
+
+.recordDetails :global(.prose) {
+  max-width: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.recordDetails > :global(.text-button) {
+  margin-top: 8px;
+}
+
+.requirements {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.requirements > div {
+  padding: 7px 12px;
+  border-left: 2px solid #cadae6;
+}
+
+.requirements dt {
+  font-weight: 700;
+  color: #234866;
+}
+
+.requirements dd {
+  margin: 3px 0 0;
+}
+
+.contextGrid,
+.subsystemGrid,
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.contextGrid {
+  align-items: stretch;
+}
+
+.contextGrid .contextCard {
+  padding: 18px;
+  border: 1px solid var(--portfolio-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.sectionIcon {
+  display: grid;
+  width: 37px;
+  height: 37px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--portfolio-tint);
+  color: var(--portfolio-blue);
+}
+
+.contextCard h3,
+.subsystem h3,
+.evolutionCard h3,
+.analysis h3,
+.recent h3,
+.milestone h3,
+.galleryGroup h3 {
+  color: var(--portfolio-ink);
+  font-size: 16px;
+  font-weight: 720;
+  line-height: 1.25;
+}
+
+.contextCard h3 {
+  margin-top: 10px;
+}
+
+.contextGrid .contextCard p,
+.subsystem p,
+.evolutionCard p,
+.analysis p,
+.recent p,
+.milestone p,
+.extraMilestone p {
+  margin: 6px 0 0;
+  color: var(--portfolio-text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.reference {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.reference h3 {
+  color: var(--portfolio-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.reference p {
+  margin-top: 6px;
+  color: var(--portfolio-text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.objectives,
+.evolutionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+}
+
+.objectives article {
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 13px;
+  border: 1px solid var(--portfolio-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.objectives svg {
+  margin-top: 2px;
+  color: var(--portfolio-blue);
+}
+
+.objectives article h3 {
+  color: #344e66;
+  font-size: 13px;
+  font-weight: 620;
+  line-height: 1.5;
+}
+
+.subsystem > summary,
+.analysis > summary,
+.roadmapItem > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 9px;
+  padding: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.subsystem > summary > p {
+  grid-column: 1 / -1;
+  margin-top: 3px;
+}
+
+.subsystem > summary > svg,
+.analysis > summary > svg,
+.roadmapItem > summary > svg {
+  color: #3a688c;
+}
+
+.evolutionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px;
+  border: 1px solid var(--portfolio-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.evolutionCard > p {
+  margin: 0 0 5px;
+}
+
+.inlineDetails > summary {
+  justify-content: flex-start;
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+.inlineDetails .recordDetails {
+  padding: 9px 0 0;
+}
+
+.analysisList {
+  display: grid;
+  gap: 8px;
+}
+
+.analysis > summary {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 13px 16px;
+}
+
+.analysis > summary > p {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.analysis .galleryGrid:empty {
+  display: none;
+}
+
+.timeline,
+.roadmap,
+.documentList {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.timeline {
+  margin-bottom: 12px;
+}
+
+.timeline .milestone {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px;
+  border: 1px solid var(--portfolio-line);
+  border-top: 3px solid #457ba4;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.milestone time,
+.recent time,
+.extraMilestone time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #2f6084;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.milestone p {
+  margin-top: 0;
+}
+
+.milestone ul,
+.roadmapDetails ul {
+  padding-left: 15px;
+  color: var(--portfolio-text);
+  font-size: 13px;
+  line-height: 1.5;
+  list-style: disc;
+}
+
+.milestone li + li,
+.roadmapDetails li + li {
+  margin-top: 3px;
+}
+
+.extraMilestone + .extraMilestone {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #dce5ed;
+}
+
+.recent {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: clamp(16px, 2.2vw, 29px);
+  border: 1px solid #cfdde8;
+  border-radius: 12px;
+  background: #edf4f8;
+}
+
+.recent > div:first-child {
+  grid-column: 1 / -1;
+  max-width: 85ch;
+}
+
+.recent h3 {
+  margin-top: 9px;
+  font-size: 21px;
+}
+
+.recent .recordDetails {
+  padding: 6px 0 0;
+  border: 0;
+}
+
+.roadmapSection {
+  padding: clamp(16px, 2.45vw, 33px);
+  border: 1px solid #cddce8;
+  border-radius: 14px;
+  background: #eaf1f7;
+}
+
+.roadmap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 9px;
+}
+
+.roadmapItem {
+  border: 1px solid #d5e1ec;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.roadmapItem > summary {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  padding: 12px 14px;
+}
+
+.roadmapItem summary > span,
+.roadmapItem summary > p {
+  grid-column: 1 / -1;
+}
+
+.roadmapItem summary > span {
+  color: #2e6188;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.roadmapItem h3 {
+  color: var(--portfolio-ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.roadmapItem summary p {
+  color: var(--portfolio-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.roadmapDetails {
+  padding: 12px 14px;
+  border-top: 1px solid #d5e1ec;
+}
+
+.video:not(:empty),
+.team {
+  margin-top: clamp(33px, 4vw, 58px);
+  scroll-margin-top: 96px;
+}
+
+.video :global(.team-video-section) {
+  scroll-margin-top: 96px;
+}
+
+.video :global(.team-video-frame) {
+  max-width: 780px;
+}
+
+.team :global(.portfolio-team) {
+  padding: 0;
+  margin: 0;
+  scroll-margin-top: 96px;
+}
+
+.team :global(.portfolio-section-heading .eyebrow) {
+  display: none;
+}
+
+.team :global(.portfolio-profile-grid) {
+  gap: 12px;
+}
+
+.team :global(.profile-monogram),
+.team :global(.portfolio-profile .portrait) {
+  height: 124px;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.team :global(.profile-monogram small) {
+  display: none;
+}
+
+.team :global(.portfolio-advisors) {
+  scroll-margin-top: 110px;
+}
+
+.galleryCadLink {
+  display: flex;
+  width: fit-content;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 15px;
+  border: 1px solid #d0e0ec;
+  border-radius: 9px;
+  color: #29597c;
+  background: #edf4f8;
+}
+
+.galleryCadLink:hover {
+  background: #e2edf5;
+}
+
+.galleryCadLink strong,
+.galleryCadLink small {
+  display: block;
+}
+
+.galleryCadLink strong {
+  color: var(--portfolio-ink);
+  font-size: 14px;
+}
+
+.galleryCadLink small {
+  color: var(--portfolio-text);
+  font-size: 12px;
+}
+
+.galleryGroup {
+  margin-top: 18px;
+}
+
+.galleryGroup h3 {
+  margin-bottom: 9px;
+}
+
+.documentList {
+  display: grid;
+  gap: 7px;
+  margin-top: 13px;
+}
+
+.documentList button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid #d2e0ea;
+  border-radius: 8px;
+  background: #fff;
+  color: #2b5d80;
+  font-weight: 650;
+  text-align: left;
+}
+
+.documentList button:hover {
+  background: #eaf2f8;
+}
+
+.portfolio > .details:last-child {
+  margin-top: 23px;
+}
+
+@media (max-width: 1120px) {
+  .contextGrid,
+  .subsystemGrid,
+  .galleryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .specGrid,
+  .cadGrid,
+  .timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .heroCopy {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero h1 {
+    max-width: 22ch;
+  }
+
+  .heroCad {
+    margin: 0 12px 12px;
+  }
+
+  .heroCad .cadButton img {
+    height: clamp(230px, 62vw, 360px);
+  }
+
+  .sectionHeading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .jumpLinks {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-color: #abc2d5 #edf3f7;
+    scrollbar-width: thin;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero {
+    border-radius: 13px;
+  }
+
+  .heroCopy {
+    padding: 19px 15px;
+  }
+
+  .hero h1 {
+    font-size: clamp(28px, 8.6vw, 39px);
+  }
+
+  .eyebrow {
+    margin-bottom: 9px;
+  }
+
+  .teamLine {
+    margin-top: 12px;
+  }
+
+  .heroActions {
+    margin-top: 13px;
+  }
+
+  .heroDescription {
+    margin-top: 12px;
+  }
+
+  .stage {
+    margin-top: 13px;
+  }
+
+  .heroCad .cadButton img {
+    height: clamp(210px, 62vw, 300px);
+  }
+
+  .objectives,
+  .contextGrid,
+  .subsystemGrid,
+  .evolutionGrid,
+  .roadmap,
+  .galleryGrid,
+  .reference,
+  .recent {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .requirements {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cadButton img {
+    height: 130px;
+  }
+
+  .cadGrid .figure figcaption small {
+    font-size: 10px;
+  }
+
+  .timeline .milestone {
+    padding: 11px;
+  }
+
+  .team :global(.portfolio-profile-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .team :global(.profile-copy) {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 350px) {
+  .timeline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jumpNav > span {
+    display: none;
+  }
+}

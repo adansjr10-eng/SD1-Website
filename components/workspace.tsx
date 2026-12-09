@@ -73,6 +73,10 @@ import {
 import Diagram from "./diagram";
 import { SITE_NAME } from "@/lib/site";
 import {
+  parsePresentationAssets,
+  type PresentationAsset,
+} from "@/lib/presentation-assets";
+import {
   ReviewBadge,
   Provenance,
   StructuredEntry,
@@ -87,6 +91,10 @@ import TeamProfiles from "./team-profiles";
 import { isTeamVideo, teamVideoDraft } from "@/lib/team-video";
 import { progressTypes, type ProgressType } from "@/lib/progress";
 import SystemComparison from "./system-comparison";
+import { CurrentDesignMedia } from "./current-cad";
+import { ResearchSection, TestEquipmentReferences } from "./technical-research";
+import { sd1Content, sd1SectionEntries } from "@/lib/senior-design";
+import { approvedImage } from "@/lib/presentation";
 import {
   entryHref,
   entrySection,
@@ -568,7 +576,25 @@ export default function Workspace() {
       </article>
     );
   }
-  const current = entries.find((e) => e.id === detailId);
+  const savedCurrent = entries.find((e) => e.id === detailId);
+  const current =
+    savedCurrent ||
+    (detailId?.startsWith("sd1-")
+      ? sd1SectionEntries(entries, section).find((entry) => entry.id === detailId)
+      : undefined);
+  const canEditCurrent = Boolean(editable && savedCurrent && !savedCurrent.demo);
+  function renderEvidence(entry: Entry) {
+    return (
+      <ImageGallery
+        resources={resources.filter(
+          (resource) =>
+            resource.entry_id === entry.id &&
+            approvedImage(resource.id, resources, entries, editable),
+        )}
+        onOpen={openResource}
+      />
+    );
+  }
   return (
     <div className="app-shell">
       <aside className={`sidebar ${mobile ? "open" : ""}`}>
@@ -665,7 +691,7 @@ export default function Workspace() {
           </button>
           <div className="breadcrumb">
             Workspace <ChevronRight size={14} />
-            <strong>{titles[section] || "Overview"}</strong>
+            <strong>{section === "overview" ? "Home" : titles[section]}</strong>
           </div>
           <form className="global-search" action="/testers">
             <Search size={16} />
@@ -745,7 +771,7 @@ export default function Workspace() {
                     <h1>{current.title}</h1>
                     <p>{current.summary}</p>
                   </div>
-                  {editable && (
+                  {canEditCurrent && (
                     <button
                       className="button primary"
                       onClick={() => editEntry(current)}
@@ -758,13 +784,14 @@ export default function Workspace() {
                 <div className="detail-meta">
                   <Badge tone="blue">{current.kind}</Badge>
                   <ReviewBadge state={current.review_state} />
-                  {current.demo && (
+                  {current.demo && savedCurrent && (
                     <Badge tone="amber">Demonstration · unverified</Badge>
                   )}
                   <span>{current.organization}</span>
                   <span>
-                    {current.visibility === "team" ? "Team only" : "Public"} ·{" "}
-                    {current.status}
+                    {savedCurrent
+                      ? `${current.visibility === "team" ? "Team only" : "Public"} · ${current.status}`
+                      : "Senior Design I portfolio"}
                   </span>
                 </div>
                 {current.kind === "tester" && current.demo && (
@@ -845,8 +872,8 @@ export default function Workspace() {
                 <section className="panel">
                   <div className="panel-heading">
                     <h2>Images & attachments</h2>
-                    {editable && (
-                      <button className="button" onClick={() => startUpload()}>
+                    {canEditCurrent && (
+                      <button className="button" onClick={() => startUpload(current.id)}>
                         <Upload size={15} />
                         Upload files
                       </button>
@@ -883,15 +910,29 @@ export default function Workspace() {
                 </Link>
               </div>
             )
-          ) : section === "overview" ? (
+          ) : ["overview", "project"].includes(section) ? (
             <ProjectPresentation
-              mode="home"
+              mode={section === "overview" ? "home" : "overview"}
               entries={entries}
               resources={resources}
               editable={editable}
               onEdit={editable ? setEditor : undefined}
               onUpload={editable ? startUpload : undefined}
               onOpen={openResource}
+              onEditVideo={
+                editable && structuredEnabled ? editVideo : undefined
+              }
+              onNewProfile={
+                editable && structuredEnabled
+                  ? () =>
+                      setEditor({
+                        ...blank("project", "team"),
+                        details: {
+                          profile: { group: "member", role: "", order: 0 },
+                        },
+                      })
+                  : undefined
+              }
             />
           ) : section === "comparison" ? (
             <SystemComparison
@@ -1049,6 +1090,11 @@ export default function Workspace() {
                   </p>
                 </div>
               )}
+              <TestEquipmentReferences
+                entries={entries}
+                onEdit={editable ? editEntry : undefined}
+                renderEvidence={renderEvidence}
+              />
             </>
           ) : section === "resources" ? (
             <>
@@ -1098,6 +1144,12 @@ export default function Workspace() {
                   <option value="other">Other attachments</option>
                 </select>
               </div>
+              {!search && (!category || category === "image") && (
+                <section className="panel resource-group">
+                  <h2>Current SolidWorks assembly</h2>
+                  <CurrentDesignMedia />
+                </section>
+              )}
               <section className="panel">
                 <ImageGallery
                   resources={resources.filter(
@@ -1337,35 +1389,12 @@ export default function Workspace() {
                 </>
               )}
             </>
-          ) : section === "project" ? (
-            <ProjectPresentation
-              mode="overview"
-              entries={entries}
-              resources={resources}
-              editable={editable}
-              onEdit={editable ? setEditor : undefined}
-              onUpload={editable ? startUpload : undefined}
-              onOpen={openResource}
-              onEditVideo={
-                editable && structuredEnabled ? editVideo : undefined
-              }
-              onNewProfile={
-                editable && structuredEnabled
-                  ? () =>
-                      setEditor({
-                        ...blank("project", "team"),
-                        details: {
-                          profile: { group: "member", role: "", order: 0 },
-                        },
-                      })
-                  : undefined
-              }
-            />
           ) : section === "team" ? (
             <TeamProfiles
               standalone
               entries={entries}
               resources={resources}
+              fallbackProfiles={sd1Content(entries).profiles.filter((record) => record.demo)}
               editable={editable}
               onEdit={editable ? setEditor : undefined}
               onUpload={editable ? startUpload : undefined}
@@ -1419,6 +1448,7 @@ export default function Workspace() {
               key={section}
               section={section}
               entries={entries}
+              renderEvidence={renderEvidence}
               onEdit={editable ? setEditor : undefined}
               onNew={
                 editable
@@ -1426,23 +1456,25 @@ export default function Workspace() {
                   : undefined
               }
             />
+          ) : section === "bearings" || section === "suspension" ? (
+            <ResearchSection
+              section={section}
+              entries={entries}
+              onEdit={editable ? editEntry : undefined}
+              onNew={
+                editable
+                  ? () => setEditor(blank(sectionKind[section], section))
+                  : undefined
+              }
+              renderEvidence={renderEvidence}
+            />
           ) : sectionKind[section] ? (
             <>
               <div className="page-heading">
                 <div>
-                  <div className="eyebrow">
-                    {section === "project"
-                      ? "PROJECT PURPOSE & SCOPE"
-                      : "TECHNICAL KNOWLEDGE LIBRARY"}
-                  </div>
+                  <div className="eyebrow">TECHNICAL KNOWLEDGE LIBRARY</div>
                   <h1>{titles[section]}</h1>
-                  <p>
-                    {section === "project"
-                      ? "A living record of our passenger rail bearing tester design."
-                      : section === "suspension"
-                        ? "Understand load paths, suspension configurations, and their role in a representative test rig."
-                        : "Organized, editable research with room for evidence and engineering detail."}
-                  </p>
+                  <p>Research notes, source references, and engineering details.</p>
                 </div>
                 {editable && (
                   <button
@@ -1457,20 +1489,13 @@ export default function Workspace() {
               <div className="article-grid">
                 {entries
                   .filter((e) =>
-                    section === "project"
-                      ? e.kind === "project" &&
-                        !["engineering", "team", "progress"].includes(
-                          e.section || "",
+                    section === "research"
+                      ? ["bearing", "suspension", "research"].includes(e.kind) ||
+                        Boolean(
+                          e.section &&
+                          !projectSections.some((s) => s.id === e.section),
                         )
-                      : section === "research"
-                        ? ["bearing", "suspension", "research"].includes(
-                            e.kind,
-                          ) ||
-                          Boolean(
-                            e.section &&
-                            !projectSections.some((s) => s.id === e.section),
-                          )
-                        : e.kind === sectionKind[section],
+                      : e.kind === sectionKind[section],
                   )
                   .map((e) => (
                     <article className="panel knowledge-card" key={e.id}>
@@ -1521,27 +1546,6 @@ export default function Workspace() {
                   <h2>Research starts here</h2>
                   <p>No entries published in this section yet.</p>
                 </div>
-              )}
-              {section === "bearings" && (
-                <section className="panel topic-panel">
-                  <h2>Build out your bearing research</h2>
-                  <div className="topic-grid">
-                    {[
-                      "Bearing types & components",
-                      "Axles & wheel arrangements",
-                      "Lubrication & sealing",
-                      "Operating conditions",
-                      "Failure modes",
-                      "Standards & inspection",
-                    ].map((t) => (
-                      <div key={t}>
-                        <CircleDot size={17} />
-                        {t}
-                        <Badge>To research</Badge>
-                      </div>
-                    ))}
-                  </div>
-                </section>
               )}
             </>
           ) : (
@@ -1680,11 +1684,14 @@ export default function Workspace() {
         <UploadDialog
           defaultEntryId={uploadTarget}
           entries={entries}
+          resources={resources}
           structuredEnabled={structuredEnabled}
           onClose={() => setUploading(false)}
-          onDone={async () => {
+          onDone={async (uploaded, skipped) => {
             setUploading(false);
-            setNotice("Files uploaded to persistent storage.");
+            setNotice(skipped
+              ? `${uploaded} uploaded; ${skipped} already in the library.`
+              : "Files uploaded to persistent storage.");
             await load();
           }}
         />
@@ -2215,25 +2222,45 @@ function EntryEditor({
 }
 function UploadDialog({
   entries,
+  resources,
   defaultEntryId,
   structuredEnabled,
   onClose,
   onDone,
 }: {
   entries: Entry[];
+  resources: Resource[];
   defaultEntryId?: string;
   structuredEnabled: boolean;
   onClose: () => void;
-  onDone: () => Promise<void>;
+  onDone: (uploaded: number, skipped: number) => Promise<void>;
 }) {
   const [files, setFiles] = useState<File[]>([]);
+  const [manifest, setManifest] = useState<Map<string, PresentationAsset>>();
+  const [manifestError, setManifestError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  async function loadManifest(file?: File) {
+    setManifest(undefined);
+    setManifestError("");
+    setError("");
+    if (!file) return;
+    try {
+      if (file.size > 512_000)
+        throw new Error("Choose a manifest smaller than 512 KB.");
+      setManifest(parsePresentationAssets(await file.text()));
+    } catch (err) {
+      setManifestError(
+        err instanceof Error ? err.message : "Could not read the image manifest.",
+      );
+    }
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!supabase || !files.length) return;
     const form = new FormData(e.currentTarget);
     if (
+      !manifest &&
       structuredEnabled &&
       form.get("visibility") === "public" &&
       form.get("status") === "published" &&
@@ -2249,11 +2276,50 @@ function UploadDialog({
       setError(invalid);
       return;
     }
+    if (manifest && files.some((file) => !manifest.has(file.name))) {
+      setError("Choose only the image files listed in the selected manifest.");
+      return;
+    }
     setBusy(true);
     setError("");
     const completed: string[] = [];
+    let uploaded = 0;
     try {
+      const keys = [...new Set(files.flatMap((file) => {
+        const key = manifest?.get(file.name)?.entry_key;
+        return key ? [key] : [];
+      }))];
+      const associations = new Map<string, string>();
+      if (keys.length) {
+        const { data, error } = await supabase
+          .from("content_import_items")
+          .select("import_key,entry_id")
+          .in("import_key", keys);
+        if (error) throw error;
+        for (const item of data || []) {
+          if (entries.some((entry) => entry.id === item.entry_id))
+            associations.set(item.import_key, item.entry_id);
+        }
+        const missing = keys.filter((key) => !associations.has(key));
+        if (missing.length)
+          throw new Error(`Import the associated project records first. These keys are missing: ${missing.join(", ")}.`);
+      }
       for (const file of files) {
+        const asset = manifest?.get(file.name);
+        const entryId = asset?.entry_key
+          ? associations.get(asset.entry_key)
+          : form.get("entry_id");
+        if (
+          asset &&
+          resources.some((resource) =>
+            resource.name === file.name &&
+            resource.citation === asset.citation &&
+            resource.entry_id === (entryId || null)
+          )
+        ) {
+          completed.push(file.name);
+          continue;
+        }
         const path = `${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
         const { error } = await supabase.storage
           .from("research-files")
@@ -2267,17 +2333,20 @@ function UploadDialog({
           name: file.name,
           mime: file.type || "application/octet-stream",
           size: file.size,
-          caption: form.get("caption"),
-          category: form.get("category"),
-          tags: String(form.get("tags"))
+          caption: asset?.caption ?? form.get("caption"),
+          category: asset?.category ?? form.get("category"),
+          tags: String(form.get("tags") || "")
             .split(",")
             .map((t) => t.trim())
             .filter(Boolean),
-          entry_id: form.get("entry_id") || null,
-          visibility: form.get("visibility"),
-          status: form.get("status"),
+          entry_id: entryId || null,
+          visibility: asset ? "team" : form.get("visibility"),
+          status: asset ? "draft" : form.get("status"),
           ...(structuredEnabled
-            ? { citation: form.get("citation"), rights: form.get("rights") }
+            ? {
+                citation: asset?.citation ?? form.get("citation"),
+                rights: asset ? "review-required" : form.get("rights"),
+              }
             : {}),
         });
         if (insert.error) {
@@ -2285,12 +2354,13 @@ function UploadDialog({
           throw insert.error;
         }
         completed.push(file.name);
+        uploaded++;
       }
-      await onDone();
+      await onDone(uploaded, completed.length - uploaded);
     } catch (err) {
       setFiles((prev) => prev.filter((f) => !completed.includes(f.name)));
       setError(
-        `${explainBackendError(err as Error)}${completed.length ? ` ${completed.length} file(s) were saved. Retry uploads only the remaining files.` : ""}`,
+        `${explainBackendError(err as Error)}${completed.length ? ` ${completed.length} file(s) finished or were already in the library. Retry uploads only the remaining files.` : ""}`,
       );
     } finally {
       setBusy(false);
@@ -2299,6 +2369,21 @@ function UploadDialog({
   return (
     <Modal title="Upload research resources" onClose={onClose}>
       <form onSubmit={submit} className="editor-form">
+        {structuredEnabled && (
+          <label>
+            Presentation image manifest (optional)
+            <input
+              type="file"
+              accept=".json,application/json"
+              disabled={busy}
+              onChange={(event) => void loadManifest(event.target.files?.[0])}
+            />
+            <small className="muted">
+              Select the manifest from the figure package, then choose its images.
+              Captions and sources follow the manifest. Review each upload before publication.
+            </small>
+          </label>
+        )}
         <label className="upload-zone">
           <Upload size={28} />
           <strong>Choose images or engineering files</strong>
@@ -2307,22 +2392,29 @@ function UploadDialog({
             aria-label="Choose files"
             type="file"
             multiple
+            disabled={busy}
             required={!files.length}
             accept={allowedExtensions.map((x) => "." + x).join(",")}
             onChange={(e) => setFiles(Array.from(e.target.files || []))}
           />
         </label>
-        {files.map((f, i) => (
-          <div className="selected-file" key={i}>
-            {f.name}
-            <small>{(f.size / 1024 / 1024).toFixed(2)} MB</small>
-          </div>
-        ))}
-        <AttachmentFields
-          entries={entries}
-          defaultEntryId={defaultEntryId}
-          structuredEnabled={structuredEnabled}
-        />
+        {files.map((file, index) => {
+          const asset = manifest?.get(file.name);
+          return (
+            <div className="selected-file" key={index}>
+              <span>{file.name}{asset && <small>{asset.caption}</small>}</span>
+              <small>{(file.size / 1024 / 1024).toFixed(2)} MB</small>
+            </div>
+          );
+        })}
+        {!manifest && (
+          <AttachmentFields
+            entries={entries}
+            defaultEntryId={defaultEntryId}
+            structuredEnabled={structuredEnabled}
+          />
+        )}
+        {manifestError && <p className="form-error" role="alert">{manifestError}</p>}
         {error && (
           <p className="form-error" role="alert">
             {error}
@@ -2332,7 +2424,7 @@ function UploadDialog({
           <button type="button" className="button" onClick={onClose}>
             Cancel
           </button>
-          <button disabled={busy || !files.length} className="button primary">
+          <button disabled={busy || !files.length || Boolean(manifestError)} className="button primary">
             {busy ? "Uploading…" : "Upload to storage"}
           </button>
         </div>

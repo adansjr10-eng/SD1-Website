@@ -6,6 +6,11 @@ const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jL1sAAAAASUVORK5CYII=",
   "base64",
 );
+const homeIntroduction =
+  "A synthetic team is documenting a proposed test platform. This is not an operational system.";
+const overviewIntroduction =
+  "A synthetic introduction for the full project presentation.";
+const publishedIntroduction = "Editor-reviewed synthetic portfolio introduction.";
 const dialogGone = (page) =>
   page.getByRole("dialog").waitFor({ state: "detached" });
 async function saveDraft(page) {
@@ -63,37 +68,42 @@ export async function runPresentationChecks(page, getEntries, getResources) {
     .getByRole("heading", { name: "Synthetic Portfolio Project", exact: true })
     .waitFor();
   await page
-    .getByText(
-      "A synthetic team is documenting a proposed test platform. This is not an operational system.",
-      { exact: true },
-    )
+    .getByText(homeIntroduction, { exact: true })
     .waitFor();
   await page
     .getByRole("link", { name: "Explore Our Project", exact: true })
     .click();
-  await page
-    .getByText("A synthetic introduction for the full project presentation.", {
-      exact: true,
-    })
-    .waitFor();
+  assert.equal(new URL(page.url()).hash, "#proposed-tester");
+  await page.getByRole("heading", { name: "Our Current Tester Design", exact: true }).waitFor();
+  const anchors = await page.getByRole("navigation", { name: "On this page" }).getByRole("link").evaluateAll(
+    (links) => links.map((link) => link.hash),
+  );
+  assert.equal(anchors.length, 15);
+  for (const anchor of anchors) assert.equal(await page.locator(anchor).count(), 1);
+  await page.getByRole("button", { name: "Enlarge isometric view", exact: true }).first().click();
+  await page.getByRole("dialog", { name: "Isometric view", exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  await dialogGone(page);
+  await page.goto(host + "/project");
+  await page.getByText(homeIntroduction, { exact: true }).waitFor();
   assert.equal(await page.locator(".portfolio-why-grid article").count(), 3);
   assert.equal(
     await page.locator(".portfolio-objective-grid article").count(),
     6,
   );
-  assert.equal(await page.locator(".portfolio-profile").count(), 6);
-  assert.equal(await page.locator(".portfolio-advisors article").count(), 3);
+  assert.equal(await page.locator(".portfolio-profile").filter({ hasText: /Fixture/ }).count(), 6);
+  assert.equal(await page.locator(".portfolio-advisors article").filter({ hasText: /Fixture/ }).count(), 3);
   assert.equal(await page.locator(".portfolio-profile img").count(), 0);
   assert.equal(
     await page.locator(".portfolio-progress .portfolio-update").count(),
-    1,
+    4,
   );
   await page
     .getByRole("button", { name: "Edit page content", exact: true })
     .click();
   await page
     .getByLabel("Summary")
-    .fill("Editor-reviewed synthetic overview introduction.");
+    .fill(publishedIntroduction);
   await page
     .getByLabel("Context card description 1", { exact: true })
     .fill("Edited laboratory context for a synthetic fixture.");
@@ -104,7 +114,7 @@ export async function runPresentationChecks(page, getEntries, getResources) {
   await saveDraft(page);
   await page.reload();
   await page
-    .getByText("Editor-reviewed synthetic overview introduction.", {
+    .getByText(publishedIntroduction, {
       exact: true,
     })
     .waitFor();
@@ -130,6 +140,7 @@ export async function runPresentationChecks(page, getEntries, getResources) {
     [1440, 1080, "desktop"],
     [820, 1180, "tablet"],
     [390, 844, "mobile"],
+    [844, 390, "mobile-landscape"],
   ]) {
     await page.setViewportSize({ width, height });
     assert.ok(
@@ -205,15 +216,15 @@ export async function runPresentationChecks(page, getEntries, getResources) {
     .getByRole("button", { name: "Edit page content", exact: true })
     .click();
   await publish(page);
-  const overview = getEntries().find(
-    (e) => e.details?.presentation?.kind === "overview",
+  const home = getEntries().find(
+    (e) => e.details?.presentation?.kind === "home",
   );
   await page
     .getByRole("button", { name: "Upload reference for review", exact: true })
     .click();
   assert.equal(
     await page.getByLabel("Related research entry").inputValue(),
-    overview.id,
+    home.id,
   );
   await page
     .getByLabel("Choose files", { exact: true })
@@ -293,11 +304,11 @@ export async function assertPublicPresentation(page) {
     .getByRole("heading", { name: "Synthetic Portfolio Project", exact: true })
     .waitFor();
   await page
-    .getByText("Editor-reviewed synthetic overview introduction.", {
+    .getByText(publishedIntroduction, {
       exact: true,
     })
     .waitFor();
-  assert.equal(await page.locator(".portfolio-profile").count(), 1);
+  assert.equal(await page.locator(".portfolio-profile").filter({ hasText: /Fixture/ }).count(), 1);
   assert.equal(
     await page.locator(".portfolio-profile img").count(),
     0,
@@ -318,24 +329,22 @@ export async function assertPublicPresentation(page) {
   await page.locator(".portfolio-gallery img").waitFor();
   assert.equal(
     await page.locator(".portfolio-progress .portfolio-update").count(),
-    1,
+    4,
   );
   await page.goto(host);
   await page
     .getByRole("heading", {
-      name: "Design and Development of a Passenger Rail Bearing Tester",
+      name: "Synthetic Portfolio Project",
       exact: true,
     })
     .waitFor();
   assert.equal(
     await page
-      .getByText(
-        "A synthetic team is documenting a proposed test platform. This is not an operational system.",
-        { exact: true },
-      )
+      .getByText(overviewIntroduction, { exact: true })
       .count(),
     0,
-    "Draft Home copy must remain private",
+    "An unpublished legacy Overview description must remain private",
   );
+  await page.getByText(publishedIntroduction, { exact: true }).waitFor();
   await page.goto(host + "/admin");
 }

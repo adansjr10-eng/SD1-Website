@@ -1,0 +1,27 @@
+.roadmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.roadmap article {
+  min-width: 0;
+}
+
+.roadmap h3 {
+  margin-top: 0;
+}
+
+.roadmap summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.roadmap ul {
+  padding-inline-start: 20px;
+}
+
+.roadmap li + li {
+  margin-top: 5px;
+}
